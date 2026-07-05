@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Welcome to your Month Tracker</title>
+    <!-- Instant Redirect Script if Name Exists -->
+    <script>
+        if (localStorage.getItem('notion_tracker_username')) {
+            window.location.replace('dashboard.html');
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="welcome-body">
+    <!-- Decorative Blurs -->
+    <div class="glass-bg-decor decor-1"></div>
+    <div class="glass-bg-decor decor-2"></div>
+    <div class="glass-bg-decor decor-3"></div>
+
+    <div class="welcome-container">
+        <div class="welcome-card glass-panel gradient-border">
+            <span class="badge"><i class="fa-solid fa-sparkles"></i> Welcome</span>
+            <h2>⚡ Productivity Hub & Month Tracker</h2>
+            <p>Welcome! Setup your personalized dashboard in just one step. Enter your name below to start tracking your daily habits, efficiency levels, and expenses.</p>
+            
+            <form id="welcome-form" class="welcome-form">
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="user-name-input" placeholder="What is your name?" required maxlength="15" autofocus>
+                </div>
+                <button type="submit" class="btn btn-primary btn-welcome-launch">
+                    Enter Dashboard <i class="fa-solid fa-rocket"></i>
+                </button>
+            </form>
+
+            <footer class="welcome-card-footer">
+                <p>bhargav.penapaka7@gmail.com</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Page Redirect Script -->
+    <script>
+        document.getElementById('welcome-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('user-name-input').value.trim();
+            if (nameInput) {
+                localStorage.setItem('notion_tracker_username', nameInput);
+                window.location.replace('dashboard.html');
+            }
+        });
+    </script>
+</body>
+</html>

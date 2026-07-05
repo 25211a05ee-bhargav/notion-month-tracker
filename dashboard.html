@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Premium Monthly Focus & Habit Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="glass-bg-decor decor-1"></div>
+    <div class="glass-bg-decor decor-2"></div>
+    <div class="glass-bg-decor decor-3"></div>
+
+    <div class="dashboard-container">
+        <!-- HEADER -->
+        <header class="dashboard-header glass-panel">
+            <div class="header-left">
+                <span class="badge"><i class="fa-solid fa-sparkles"></i> Productivity Hub</span>
+                <div class="greeting-row">
+                    <p class="greeting" id="greeting-text">Welcome back, <span id="display-name" class="editable-name" title="Click to edit name">Guest</span>!</p>
+                </div>
+                <h1 id="month-title">🗓️ July 2026 Focus</h1>
+                <p class="quote">"Simplicity is the ultimate sophistication." — Leonardo da Vinci</p>
+            </div>
+            <div class="header-right">
+                <div class="date-picker-widget">
+                    <label for="dashboard-date-picker"><i class="fa-solid fa-calendar-day"></i> Selected Date:</label>
+                    <input type="date" id="dashboard-date-picker" class="styled-date-picker">
+                    <span id="current-day-label">Sunday</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- STATS WRAPPER -->
+        <section class="stats-row">
+            <div class="stat-card glass-panel gradient-border">
+                <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-info">
+                    <h3>Tasks Complete</h3>
+                    <p id="stat-tasks">0 / 0</p>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="tasks-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card glass-panel gradient-border">
+                <div class="stat-icon"><i class="fa-solid fa-fire"></i></div>
+                <div class="stat-info">
+                    <h3>Habit Streak</h3>
+                    <p id="stat-streak">0 Days</p>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="streak-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card glass-panel gradient-border">
+                <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+                <div class="stat-info">
+                    <h3>Total Expenses</h3>
+                    <p id="stat-budget">$0.00</p>
+                    <small id="stat-cleared-expenses">Cleared: $0.00</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT ROW -->
+        <div class="dashboard-grid">
+            
+            <!-- LEFT COLUMN: HABITS & SLIDER -->
+            <div class="grid-column">
+                <!-- HABIT TRACKER PANEL -->
+                <div class="card glass-panel">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-dumbbell"></i> Log Daily Habits & Mood</h2>
+                        <span class="tooltip" title="Log habits completed today and save to see consistency graph">Info</span>
+                    </div>
+                    <div class="habits-list">
+                        <label class="habit-item">
+                            <input type="checkbox" id="habit-sleep">
+                            <span class="custom-checkbox"></span>
+                            <span class="habit-name">💤 Sleep (7h+)</span>
+                        </label>
+                        <label class="habit-item">
+                            <input type="checkbox" id="habit-workout">
+                            <span class="custom-checkbox"></span>
+                            <span class="habit-name">🏋️ Workout (30m)</span>
+                        </label>
+                        <label class="habit-item">
+                            <input type="checkbox" id="habit-reading">
+                            <span class="custom-checkbox"></span>
+                            <span class="habit-name">📚 Reading (15m)</span>
+                        </label>
+                        <label class="habit-item">
+                            <input type="checkbox" id="habit-hydration">
+                            <span class="custom-checkbox"></span>
+                            <span class="habit-name">💧 Hydration (3L)</span>
+                        </label>
+                        <label class="habit-item">
+                            <input type="checkbox" id="habit-meditate">
+                            <span class="custom-checkbox"></span>
+                            <span class="habit-name">🧘 Meditate (10m)</span>
+                        </label>
+                    </div>
+
+                    <!-- MOOD & EFFICIENCY -->
+                    <div class="sliders-container">
+                        <div class="input-group">
+                            <label for="mood-select">Today's Mood</label>
+                            <select id="mood-select" class="styled-select">
+                                <option value="🌟 Great">🌟 Great</option>
+                                <option value="😊 Good" selected>😊 Good</option>
+                                <option value="😐 Okay">😐 Okay</option>
+                                <option value="😔 Low">😔 Low</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="efficiency-slider">
+                                Efficiency & Productivity Score: <span id="efficiency-val">8</span>/10
+                            </label>
+                            <input type="range" id="efficiency-slider" min="1" max="10" value="8" class="styled-slider">
+                        </div>
+                    </div>
+
+                    <button id="btn-log-day" class="btn btn-primary"><i class="fa-solid fa-calendar-plus"></i> Save Daily Log</button>
+                </div>
+
+                <!-- EXPENSE TRACKER PANEL -->
+                <div class="card glass-panel">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-receipt"></i> Expense Tracker</h2>
+                    </div>
+                    <form id="expense-form" class="expense-form">
+                        <div class="form-row">
+                            <input type="text" id="expense-desc" placeholder="Expense description..." required>
+                            <input type="number" id="expense-amount" placeholder="Amount ($)" step="0.01" required>
+                        </div>
+                        <div class="form-row">
+                            <select id="expense-category">
+                                <option value="🏋️ Health & Fitness">🏋️ Health & Fitness</option>
+                                <option value="🛒 Food & Groceries">🛒 Food & Groceries</option>
+                                <option value="🎬 Entertainment">🎬 Entertainment</option>
+                                <option value="🏠 Rent & Bills">🏠 Rent & Bills</option>
+                                <option value="🚗 Transport">🚗 Transport</option>
+                                <option value="🛍️ Shopping">🛍️ Shopping</option>
+                            </select>
+                            <input type="date" id="expense-date" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-plus"></i> Add Expense</button>
+                    </form>
+
+                    <div class="table-container">
+                        <table class="expense-table" id="expense-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Cleared?</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expense-list">
+                                <!-- Dynamic Expense Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: DAILY WORKS & CHARTS -->
+            <div class="grid-column">
+                <!-- DAILY WORKS CHECKLIST -->
+                <div class="card glass-panel">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-list-check"></i> Daily Works for <span id="task-day-label">Day 1</span></h2>
+                        <span class="counter-badge" id="task-counter">0 left</span>
+                    </div>
+                    <div class="task-input-row">
+                        <input type="text" id="task-input" placeholder="Add a new daily task/checkpoint...">
+                        <button id="btn-add-task" class="btn btn-add"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <ul class="task-list" id="task-list">
+                        <!-- Dynamic Checkpoints -->
+                    </ul>
+                </div>
+
+                <!-- WEEKLY TASKS & TIMELINE -->
+                <div class="card glass-panel">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-calendar-week"></i> Weekly Tasks & Milestones</h2>
+                        <span class="counter-badge" id="weekly-task-counter">0 left</span>
+                    </div>
+                    
+                    <form id="weekly-task-form" class="weekly-task-form">
+                        <div class="form-row">
+                            <input type="text" id="weekly-task-input" placeholder="Weekly task / milestone name..." required style="width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; padding: 0.75rem 1rem; border-radius: var(--border-radius-md); outline: none;">
+                        </div>
+                        <div class="form-row" style="display: flex; gap: 0.8rem; margin-top: 0.4rem;">
+                            <div class="date-field" style="flex: 1; display: flex; flex-direction: column; gap: 0.3rem;">
+                                <label for="weekly-start-date" style="font-size: 0.8rem; color: var(--text-secondary);">Start Date:</label>
+                                <input type="date" id="weekly-start-date" required style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; padding: 0.6rem; border-radius: var(--border-radius-md); outline: none; width: 100%;">
+                            </div>
+                            <div class="date-field" style="flex: 1; display: flex; flex-direction: column; gap: 0.3rem;">
+                                <label for="weekly-end-date" style="font-size: 0.8rem; color: var(--text-secondary);">End Date:</label>
+                                <input type="date" id="weekly-end-date" required style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; padding: 0.6rem; border-radius: var(--border-radius-md); outline: none; width: 100%;">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" style="margin-top: 0.8rem; width: 100%;"><i class="fa-solid fa-plus"></i> Add Weekly Task</button>
+                    </form>
+
+                    <ul class="task-list" id="weekly-task-list" style="margin-top: 0.5rem; max-height: 200px; overflow-y: auto;">
+                        <!-- Dynamic Weekly Checkpoints -->
+                    </ul>
+
+                    <!-- Weekly Gantt Timeline Graph -->
+                    <div class="chart-wrapper" style="height: 180px; margin-top: 0.8rem; background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.03); border-radius: var(--border-radius-md); padding: 0.8rem; position: relative;">
+                        <canvas id="weeklyTasksChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- MENTAL STRENGTH & CONFIDENCE BOOSTER -->
+                <div class="card glass-panel mental-boost-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-brain"></i> Mental Strength & Confidence Boost</h2>
+                        <span class="badge" id="mental-badge">Building State</span>
+                    </div>
+                    <div class="mental-boost-content">
+                        <div class="active-date-display">
+                            <span class="active-date-tag"><i class="fa-solid fa-calendar-check"></i> Date: <strong id="active-date-label">July 5, 2026</strong></span>
+                        </div>
+                        <div class="message-box" id="mental-message">
+                            Loading today's confidence booster message...
+                        </div>
+                        <div class="score-row">
+                            <span class="score-label">Confidence & Mental Strength Index:</span>
+                            <span class="score-value" id="mental-index-val">0%</span>
+                        </div>
+                        <div class="progress-bar-container large">
+                            <div class="progress-bar" id="mental-progress" style="width: 0%"></div>
+                        </div>
+                        <p class="mental-tip" id="mental-tip">Track habits to see your mind strengthen.</p>
+                    </div>
+                </div>
+
+                <!-- CHARTS PANEL -->
+                <div class="card glass-panel">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-line"></i> Consistency & Efficiency Graphs</h2>
+                    </div>
+                    <div class="charts-container">
+                        <div class="chart-wrapper">
+                            <canvas id="consistencyChart"></canvas>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="efficiencyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MONTHLY ARCHIVES & HISTORY -->
+        <section class="card glass-panel archive-panel">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Monthly Archives & Historical Data</h2>
+                <div class="archive-selector">
+                    <label for="archive-range-select"><i class="fa-solid fa-chart-pie"></i> View Mode:</label>
+                    <select id="archive-range-select" class="styled-select-mini">
+                        <option value="single" selected>Single Month</option>
+                        <option value="compare-last">Compare: Current vs Last Month</option>
+                        <option value="trend-3">Trend: Last 3 Months</option>
+                        <option value="trend-6">Trend: Last 6 Months</option>
+                    </select>
+
+                    <div id="archive-month-select-container" style="display: inline-flex; align-items: center; gap: 0.5rem; margin-left: 0.5rem;">
+                        <label for="archive-month-select"><i class="fa-solid fa-folder-open"></i> Month:</label>
+                        <select id="archive-month-select" class="styled-select-mini">
+                            <!-- Populated dynamically via JavaScript -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="archive-content">
+                <!-- ARCHIVE STATS -->
+                <div class="archive-stats-row">
+                    <div class="archive-stat-card">
+                        <span class="stat-label">Average Habits Met</span>
+                        <h4 id="archive-avg-habits">0.0 / 5</h4>
+                    </div>
+                    <div class="archive-stat-card">
+                        <span class="stat-label">Average Efficiency</span>
+                        <h4 id="archive-avg-efficiency">0.0 / 10</h4>
+                    </div>
+                    <div class="archive-stat-card">
+                        <span class="stat-label">Total Spent</span>
+                        <h4 id="archive-total-expenses">$0.00</h4>
+                    </div>
+                </div>
+
+                <!-- ARCHIVE GRAPHS -->
+                <div class="archive-charts-grid">
+                    <div class="chart-wrapper">
+                        <canvas id="archiveConsistencyChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="archiveEfficiencyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <p>Designed for Bhargav Sai • Powered by Antigravity</p>
+            <p class="contact-email" style="margin-top: 0.4rem; font-size: 0.8rem;">Contact: <a href="mailto:bhargav.penapaka7@gmail.com" class="footer-email-link" style="color: var(--accent-cyan); text-decoration: none;">bhargav.penapaka7@gmail.com</a></p>
+        </footer>
+    </div>
+
+    <!-- JS Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
