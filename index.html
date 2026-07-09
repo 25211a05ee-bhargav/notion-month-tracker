@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>⚡ Welcome to your Month Tracker</title>
-    <!-- Instant Redirect Script if Name Exists -->
+    <!-- Instant Redirect Script if Logged In -->
     <script>
-        if (localStorage.getItem('notion_tracker_username')) {
+        if (localStorage.getItem('notion_tracker_active_user')) {
             window.location.replace('dashboard.html');
         }
     </script>
@@ -27,35 +27,169 @@
 
     <div class="welcome-container">
         <div class="welcome-card glass-panel gradient-border">
-            <span class="badge"><i class="fa-solid fa-sparkles"></i> Welcome</span>
-            <h2>⚡ Productivity Hub & Month Tracker</h2>
-            <p>Welcome! Setup your personalized dashboard in just one step. Enter your name below to start tracking your daily habits, efficiency levels, and expenses.</p>
+            <span class="badge"><i class="fa-solid fa-sparkles"></i> Productivity Hub</span>
+            <h2>⚡ Month Tracker Dashboard</h2>
             
-            <form id="welcome-form" class="welcome-form">
+            <!-- Auth Form Tabs -->
+            <div class="auth-tabs">
+                <button class="auth-tab-btn active" onclick="switchTab('signin')">Sign In</button>
+                <button class="auth-tab-btn" onclick="switchTab('signup')">Sign Up</button>
+            </div>
+
+            <!-- Messages Box -->
+            <div id="auth-message" class="auth-message" style="display: none;"></div>
+
+            <!-- Sign In Form -->
+            <form id="signin-form" class="welcome-form">
                 <div class="input-wrapper">
                     <i class="fa-solid fa-user"></i>
-                    <input type="text" id="user-name-input" placeholder="What is your name?" required maxlength="15" autofocus>
+                    <input type="text" id="signin-username" placeholder="Username" required maxlength="15" autofocus autocomplete="username">
+                </div>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="signin-password" placeholder="Password" required autocomplete="current-password">
                 </div>
                 <button type="submit" class="btn btn-primary btn-welcome-launch">
-                    Enter Dashboard <i class="fa-solid fa-rocket"></i>
+                    Log In <i class="fa-solid fa-right-to-bracket"></i>
+                </button>
+            </form>
+
+            <!-- Sign Up Form (hidden by default) -->
+            <form id="signup-form" class="welcome-form" style="display: none;">
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <input type="text" id="signup-username" placeholder="Choose Username" required maxlength="15" autocomplete="username">
+                </div>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="signup-password" placeholder="Choose Password" required autocomplete="new-password">
+                </div>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <input type="password" id="signup-confirm-password" placeholder="Confirm Password" required autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-secondary btn-welcome-launch" style="background: var(--accent-pink);">
+                    Create Account <i class="fa-solid fa-user-check"></i>
                 </button>
             </form>
 
             <footer class="welcome-card-footer">
-                <p>bhargav.penapaka7@gmail.com</p>
+                <p>Support: bhargav.penapaka7@gmail.com</p>
             </footer>
         </div>
     </div>
 
-    <!-- Page Redirect Script -->
+    <!-- Auth Logic Script -->
     <script>
-        document.getElementById('welcome-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const nameInput = document.getElementById('user-name-input').value.trim();
-            if (nameInput) {
-                localStorage.setItem('notion_tracker_username', nameInput);
-                window.location.replace('dashboard.html');
+        const messageBox = document.getElementById('auth-message');
+        const signinForm = document.getElementById('signin-form');
+        const signupForm = document.getElementById('signup-form');
+        const tabBtns = document.querySelectorAll('.auth-tab-btn');
+
+        // Tab Switching
+        function switchTab(mode) {
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+            messageBox.style.display = 'none';
+            
+            if (mode === 'signin') {
+                tabBtns[0].classList.add('active');
+                signinForm.style.display = 'flex';
+                signupForm.style.display = 'none';
+                document.getElementById('signin-username').focus();
+            } else {
+                tabBtns[1].classList.add('active');
+                signinForm.style.display = 'none';
+                signupForm.style.display = 'flex';
+                document.getElementById('signup-username').focus();
             }
+        }
+
+        // Show Feedback
+        function showMsg(text, type = 'error') {
+            messageBox.textContent = text;
+            messageBox.className = `auth-message ${type}`;
+            messageBox.style.display = 'block';
+        }
+
+        // Sign In logic
+        signinForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('signin-username').value.trim();
+            const password = document.getElementById('signin-password').value;
+
+            if (!username || !password) return;
+
+            const accounts = JSON.parse(localStorage.getItem('notion_tracker_accounts')) || {};
+            
+            if (!accounts[username]) {
+                showMsg('Username not found. Please Sign Up first!', 'error');
+                return;
+            }
+
+            if (accounts[username].password !== password) {
+                showMsg('Incorrect password. Please try again.', 'error');
+                return;
+            }
+
+            // Success
+            localStorage.setItem('notion_tracker_active_user', username);
+            showMsg('Login successful! Redirecting...', 'success');
+            setTimeout(() => {
+                window.location.replace('dashboard.html');
+            }, 800);
+        });
+
+        // Sign Up logic
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('signup-username').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = document.getElementById('signup-confirm-password').value;
+
+            if (!username || !password) return;
+
+            // Username validation
+            if (username.length < 3) {
+                showMsg('Username must be at least 3 characters.', 'error');
+                return;
+            }
+
+            if (password.length < 3) {
+                showMsg('Password must be at least 3 characters.', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showMsg('Passwords do not match.', 'error');
+                return;
+            }
+
+            const accounts = JSON.parse(localStorage.getItem('notion_tracker_accounts')) || {};
+
+            if (accounts[username]) {
+                showMsg('Username already exists. Choose another or Sign In.', 'error');
+                return;
+            }
+
+            // Register Account with empty dataset structure
+            accounts[username] = {
+                password: password,
+                data: {
+                    username: username,
+                    logs: {},
+                    tasks: [],
+                    weeklyTasks: [],
+                    expenses: []
+                }
+            };
+
+            localStorage.setItem('notion_tracker_accounts', JSON.stringify(accounts));
+            localStorage.setItem('notion_tracker_active_user', username);
+            
+            showMsg('Account created successfully! Redirecting...', 'success');
+            setTimeout(() => {
+                window.location.replace('dashboard.html');
+            }, 800);
         });
     </script>
 </body>

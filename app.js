@@ -1,5 +1,5 @@
-// Redirect check if name is not set
-if (!localStorage.getItem('notion_tracker_username')) {
+// Redirect check if user is not logged in
+if (!localStorage.getItem('notion_tracker_active_user')) {
     window.location.replace('index.html');
 }
 
@@ -7,13 +7,18 @@ if (!localStorage.getItem('notion_tracker_username')) {
 const todayObj = new Date();
 const todayStr = todayObj.toISOString().split('T')[0]; // YYYY-MM-DD
 
+const activeUser = localStorage.getItem('notion_tracker_active_user');
+const accounts = JSON.parse(localStorage.getItem('notion_tracker_accounts')) || {};
+const userData = accounts[activeUser]?.data || { logs: {}, tasks: [], weeklyTasks: [], expenses: [] };
+
 let state = {
     selectedDate: todayStr,
     currentMonth: todayStr.substring(0, 7), // "YYYY-MM"
-    logs: JSON.parse(localStorage.getItem('notion_tracker_logs_dict')) || {},
-    tasks: JSON.parse(localStorage.getItem('notion_tracker_tasks_daily')) || [],
-    weeklyTasks: JSON.parse(localStorage.getItem('notion_tracker_weekly_tasks')) || [],
-    expenses: JSON.parse(localStorage.getItem('notion_tracker_expenses_monthly')) || []
+    username: activeUser,
+    logs: userData.logs || {},
+    tasks: userData.tasks || [],
+    weeklyTasks: userData.weeklyTasks || [],
+    expenses: userData.expenses || []
 };
 
 // --- MOCK DATA FOR JUNE (For archive testing) ---
@@ -43,18 +48,36 @@ if (!hasMocked && Object.keys(state.logs).length === 0) {
         { id: 203, date: todayStr, desc: "Gym Membership", category: "🏋️ Health & Fitness", amount: 50.00, cleared: true }
     ];
     localStorage.setItem('notion_mocked_june', 'true');
-    localStorage.setItem('notion_tracker_logs_dict', JSON.stringify(state.logs));
-    localStorage.setItem('notion_tracker_tasks_daily', JSON.stringify(state.tasks));
-    localStorage.setItem('notion_tracker_weekly_tasks', JSON.stringify(state.weeklyTasks));
-    localStorage.setItem('notion_tracker_expenses_monthly', JSON.stringify(state.expenses));
+    const userAccs = JSON.parse(localStorage.getItem('notion_tracker_accounts')) || {};
+    if (userAccs[activeUser]) {
+        userAccs[activeUser].data = {
+            username: activeUser,
+            logs: state.logs,
+            tasks: state.tasks,
+            weeklyTasks: state.weeklyTasks,
+            expenses: state.expenses
+        };
+        localStorage.setItem('notion_tracker_accounts', JSON.stringify(userAccs));
+    }
 }
 
-// Save helper
+// Save helper to serialize state in active user profile
 const saveState = () => {
-    localStorage.setItem('notion_tracker_logs_dict', JSON.stringify(state.logs));
-    localStorage.setItem('notion_tracker_tasks_daily', JSON.stringify(state.tasks));
-    localStorage.setItem('notion_tracker_weekly_tasks', JSON.stringify(state.weeklyTasks));
-    localStorage.setItem('notion_tracker_expenses_monthly', JSON.stringify(state.expenses));
+    const activeUser = localStorage.getItem('notion_tracker_active_user');
+    if (!activeUser) return;
+    
+    const accounts = JSON.parse(localStorage.getItem('notion_tracker_accounts')) || {};
+    if (!accounts[activeUser]) {
+        accounts[activeUser] = { password: '', data: {} };
+    }
+    accounts[activeUser].data = {
+        username: activeUser,
+        logs: state.logs,
+        tasks: state.tasks,
+        weeklyTasks: state.weeklyTasks,
+        expenses: state.expenses
+    };
+    localStorage.setItem('notion_tracker_accounts', JSON.stringify(accounts));
 };
 
 // --- DOM ELEMENTS ---
@@ -1148,23 +1171,24 @@ window.addEventListener('DOMContentLoaded', () => {
 
 // --- GREETING & USERNAME LOGIC ---
 const initGreeting = () => {
-    state.username = localStorage.getItem('notion_tracker_username') || '';
+    state.username = localStorage.getItem('notion_tracker_active_user') || 'Guest';
     
-    if (elements.displayName) {
+    if (elements.greetingText) {
         const hr = new Date().getHours();
         let greetingWord = "Welcome back";
         if (hr < 12) greetingWord = "Good morning";
         else if (hr < 17) greetingWord = "Good afternoon";
         else greetingWord = "Good evening";
         
-        elements.greetingText.innerHTML = `${greetingWord}, <span id="display-name" class="editable-name" title="Click to change name">${state.username}</span>!`;
-        
-        const el = document.getElementById('display-name');
-        if (el) {
-            el.addEventListener('click', () => {
-                localStorage.removeItem('notion_tracker_username');
-                window.location.replace('index.html');
-            });
-        }
+        elements.greetingText.innerHTML = `${greetingWord}, <strong style="color: var(--accent-pink);">${state.username}</strong>!`;
+    }
+    
+    // Bind Log Out button
+    const logoutBtn = document.getElementById('btn-logout');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('notion_tracker_active_user');
+            window.location.replace('index.html');
+        });
     }
 };
