@@ -11,10 +11,13 @@ const activeUser = localStorage.getItem('notion_tracker_active_user');
 const accounts = JSON.parse(localStorage.getItem('notion_tracker_accounts')) || {};
 const userData = accounts[activeUser]?.data || { logs: {}, tasks: [], weeklyTasks: [], expenses: [] };
 
+const defaultHabits = ['💤 Sleep (7h+)', '🏋️ Workout (30m)', '📚 Reading (15m)', '💧 Hydration (3L)', '🧘 Meditate (10m)'];
+
 let state = {
     selectedDate: todayStr,
     currentMonth: todayStr.substring(0, 7), // "YYYY-MM"
     username: activeUser,
+    habits: userData.habits || defaultHabits,
     logs: userData.logs || {},
     tasks: userData.tasks || [],
     weeklyTasks: userData.weeklyTasks || [],
@@ -52,6 +55,7 @@ if (!hasMocked && Object.keys(state.logs).length === 0) {
     if (userAccs[activeUser]) {
         userAccs[activeUser].data = {
             username: activeUser,
+            habits: state.habits,
             logs: state.logs,
             tasks: state.tasks,
             weeklyTasks: state.weeklyTasks,
@@ -72,6 +76,7 @@ const saveState = () => {
     }
     accounts[activeUser].data = {
         username: activeUser,
+        habits: state.habits,
         logs: state.logs,
         tasks: state.tasks,
         weeklyTasks: state.weeklyTasks,
@@ -95,11 +100,9 @@ const elements = {
     streakProgress: document.getElementById('streak-progress'),
     
     // Habit form elements
-    habitSleep: document.getElementById('habit-sleep'),
-    habitWorkout: document.getElementById('habit-workout'),
-    habitReading: document.getElementById('habit-reading'),
-    habitHydration: document.getElementById('habit-hydration'),
-    habitMeditate: document.getElementById('habit-meditate'),
+    habitsList: document.getElementById('habits-list'),
+    customHabitInput: document.getElementById('custom-habit-input'),
+    btnAddHabit: document.getElementById('btn-add-habit'),
     moodSelect: document.getElementById('mood-select'),
     efficiencySlider: document.getElementById('efficiency-slider'),
     efficiencyVal: document.getElementById('efficiency-val'),
@@ -206,7 +209,7 @@ const rebuildArchiveCharts = (consistencyType) => {
             title: { display: true, text: titleText, color: '#f8fafc', font: { size: 12, weight: '600' } }
         },
         scales: {
-            y: { min: 0, max: maxVal, ticks: { stepSize: maxVal === 5 ? 1 : 2 }, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+            y: { min: 0, max: maxVal, ticks: { stepSize: maxVal === 100 ? 20 : 2 }, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
             x: { grid: { display: false } }
         }
     });
@@ -215,7 +218,7 @@ const rebuildArchiveCharts = (consistencyType) => {
     archiveConsistencyChartInstance = new Chart(ctxArcConsistency, {
         type: consistencyType,
         data: { labels: [], datasets: [] },
-        options: chartOptions('Archive Consistency Graph (0-5 habits)', 5)
+        options: chartOptions('Archive Consistency Graph (%)', 100)
     });
 
     const ctxArcEfficiency = document.getElementById('archiveEfficiencyChart').getContext('2d');
@@ -238,7 +241,7 @@ const initCharts = () => {
             title: { display: true, text: titleText, color: '#f8fafc', font: { size: 12, weight: '600' } }
         },
         scales: {
-            y: { min: 0, max: maxVal, ticks: { stepSize: maxVal === 5 ? 1 : 2 }, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+            y: { min: 0, max: maxVal, ticks: { stepSize: maxVal === 100 ? 20 : 2 }, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
             x: { grid: { display: false } }
         }
     });
@@ -248,7 +251,7 @@ const initCharts = () => {
     consistencyChartInstance = new Chart(ctxConsistency, {
         type: 'bar',
         data: { labels: [], datasets: [{ label: 'Habits', data: [], backgroundColor: 'rgba(139, 92, 246, 0.65)', borderColor: '#8b5cf6', borderWidth: 1.5, borderRadius: 5 }] },
-        options: chartOptions('Monthly Habit Consistency Graph', 5)
+        options: chartOptions('Monthly Habit Consistency Graph (%)', 100)
     });
 
     const ctxEfficiency = document.getElementById('efficiencyChart').getContext('2d');
@@ -277,7 +280,9 @@ const updateCharts = () => {
         const log = state.logs[dateStr];
         
         if (log) {
-            consistencyData.push(log.score);
+            const habitsCount = state.habits ? state.habits.length : 5;
+            const scorePercent = habitsCount > 0 ? Math.round((log.score / habitsCount) * 100) : 0;
+            consistencyData.push(scorePercent);
             efficiencyData.push(log.efficiency);
         } else {
             consistencyData.push(0);
@@ -358,27 +363,87 @@ const initDatePickerListener = () => {
     });
 };
 
-const loadSelectedDateData = () => {
-    const log = state.logs[state.selectedDate];
+// --- DYNAMIC HABITS RENDERING & MANAGEMENT ---
+const renderHabits = () => {
+    elements.habitsList.innerHTML = '';
     
-    if (log) {
-        elements.habitSleep.checked = log.sleep || false;
-        elements.habitWorkout.checked = log.workout || false;
-        elements.habitReading.checked = log.reading || false;
-        elements.habitHydration.checked = log.hydration || false;
-        elements.habitMeditate.checked = log.meditate || false;
+    const log = state.logs[state.selectedDate];
+    const logHabits = log ? (log.habits || getHabitsForLog(log)) : {};
+    
+    state.habits.forEach((habit, idx) => {
+        const isChecked = logHabits[habit] || false;
         
+        const label = document.createElement('label');
+        label.className = 'habit-item';
+        label.innerHTML = `
+            <div class="habit-item-left">
+                <input type="checkbox" id="habit-${idx}" data-habit="${habit}" ${isChecked ? 'checked' : ''}>
+                <span class="custom-checkbox"></span>
+                <span class="habit-name">${habit}</span>
+            </div>
+            <button type="button" class="habit-item-delete" onclick="deleteHabit(${idx})" title="Delete habit"><i class="fa-solid fa-trash-can"></i></button>
+        `;
+        
+        // Add real-time event listener to update index immediately when clicked
+        label.querySelector('input[type="checkbox"]').addEventListener('change', updateMentalStrengthIndex);
+        
+        elements.habitsList.appendChild(label);
+    });
+    
+    updateMentalStrengthIndex();
+};
+
+const getHabitsForLog = (log) => {
+    if (!log) return {};
+    if (log.habits) return log.habits;
+    // Fallback for old format
+    return {
+        '💤 Sleep (7h+)': log.sleep || false,
+        '🏋️ Workout (30m)': log.workout || false,
+        '📚 Reading (15m)': log.reading || false,
+        '💧 Hydration (3L)': log.hydration || false,
+        '🧘 Meditate (10m)': log.meditate || false
+    };
+};
+
+window.deleteHabit = (index) => {
+    state.habits.splice(index, 1);
+    saveState();
+    renderHabits();
+    updateCharts();
+};
+
+elements.btnAddHabit.addEventListener('click', () => {
+    const newHabit = elements.customHabitInput.value.trim();
+    if (!newHabit) return;
+    
+    if (state.habits.includes(newHabit)) {
+        alert("This habit already exists!");
+        return;
+    }
+    
+    state.habits.push(newHabit);
+    saveState();
+    renderHabits();
+    
+    elements.customHabitInput.value = '';
+});
+
+elements.customHabitInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        elements.btnAddHabit.click();
+    }
+});
+
+const loadSelectedDateData = () => {
+    renderHabits(); // Dynamically generates checkboxes
+    
+    const log = state.logs[state.selectedDate];
+    if (log) {
         elements.moodSelect.value = log.mood || "😊 Good";
         elements.efficiencySlider.value = log.efficiency || 8;
         elements.efficiencyVal.textContent = log.efficiency || 8;
     } else {
-        // Reset to default
-        elements.habitSleep.checked = false;
-        elements.habitWorkout.checked = false;
-        elements.habitReading.checked = false;
-        elements.habitHydration.checked = false;
-        elements.habitMeditate.checked = false;
-        
         elements.moodSelect.value = "😊 Good";
         elements.efficiencySlider.value = 5;
         elements.efficiencyVal.textContent = 5;
@@ -388,14 +453,14 @@ const loadSelectedDateData = () => {
 };
 
 const updateMentalStrengthIndex = () => {
+    const checkboxes = elements.habitsList.querySelectorAll('input[type="checkbox"]');
     let checkedCount = 0;
-    if (elements.habitSleep.checked) checkedCount++;
-    if (elements.habitWorkout.checked) checkedCount++;
-    if (elements.habitReading.checked) checkedCount++;
-    if (elements.habitHydration.checked) checkedCount++;
-    if (elements.habitMeditate.checked) checkedCount++;
+    checkboxes.forEach(cb => {
+        if (cb.checked) checkedCount++;
+    });
     
-    const habitsContribution = (checkedCount / 5) * 50;
+    const totalHabits = state.habits.length;
+    const habitsContribution = totalHabits > 0 ? (checkedCount / totalHabits) * 50 : 0;
     const efficiencyVal = parseInt(elements.efficiencySlider.value);
     const efficiencyContribution = (efficiencyVal / 10) * 50;
     
@@ -436,33 +501,31 @@ const updateMentalStrengthIndex = () => {
     elements.mentalTip.textContent = tip;
 };
 
-// Add change listeners for real-time slider/checks
-[elements.habitSleep, elements.habitWorkout, elements.habitReading, elements.habitHydration, elements.habitMeditate].forEach(cb => {
-    cb.addEventListener('change', updateMentalStrengthIndex);
-});
 elements.efficiencySlider.addEventListener('input', updateMentalStrengthIndex);
-
 
 // --- SAVE LOG FOR THE SELECTED DATE ---
 elements.btnLogDay.addEventListener('click', () => {
     let score = 0;
-    const sleep = elements.habitSleep.checked;
-    const workout = elements.habitWorkout.checked;
-    const reading = elements.habitReading.checked;
-    const hydration = elements.habitHydration.checked;
-    const meditate = elements.habitMeditate.checked;
+    const habitsMapping = {};
+    const checkboxes = elements.habitsList.querySelectorAll('input[type="checkbox"]');
     
-    if (sleep) score++;
-    if (workout) score++;
-    if (reading) score++;
-    if (hydration) score++;
-    if (meditate) score++;
+    checkboxes.forEach(cb => {
+        const habitName = cb.getAttribute('data-habit');
+        const checked = cb.checked;
+        habitsMapping[habitName] = checked;
+        if (checked) score++;
+    });
     
     const efficiency = parseInt(elements.efficiencySlider.value);
     const mood = elements.moodSelect.value;
     
-    // Save to state
-    state.logs[state.selectedDate] = { score, efficiency, mood, sleep, workout, reading, hydration, meditate };
+    // Save to state with dynamic habits dictionary structure
+    state.logs[state.selectedDate] = { 
+        score, 
+        efficiency, 
+        mood, 
+        habits: habitsMapping 
+    };
     
     saveState();
     updateCharts();
@@ -885,13 +948,17 @@ const calculateMonthStats = (monthStr) => {
         .filter(d => d.startsWith(monthStr))
         .map(d => state.logs[d]);
         
-    let avgHabits = 0;
-    let avgEff = 0;
+    let avgHabits = '0%';
+    let avgEff = '0.0';
     
     if (monthLogs.length > 0) {
         const sumHabits = monthLogs.reduce((acc, curr) => acc + curr.score, 0);
         const sumEff = monthLogs.reduce((acc, curr) => acc + curr.efficiency, 0);
-        avgHabits = (sumHabits / monthLogs.length).toFixed(1);
+        
+        const habitsCount = state.habits ? state.habits.length : 5;
+        const avgScore = sumHabits / monthLogs.length;
+        avgHabits = habitsCount > 0 ? ((avgScore / habitsCount) * 100).toFixed(0) + '%' : '0%';
+        
         avgEff = (sumEff / monthLogs.length).toFixed(1);
     }
     
@@ -933,9 +1000,9 @@ const updateArchiveView = () => {
         const monthStr = elements.archiveMonthSelect.value || state.currentMonth;
         const stats = calculateMonthStats(monthStr);
         
-        elements.archiveAvgHabits.textContent = `${stats.avgHabits} / 5`;
+        elements.archiveAvgHabits.textContent = stats.avgHabits;
         elements.archiveAvgEfficiency.textContent = `${stats.avgEff} / 10`;
-        elements.archiveTotalExpenses.textContent = `$${stats.totalSpent.toFixed(2)}`;
+        elements.archiveTotalExpenses.textContent = `₹${stats.totalSpent.toFixed(2)}`;
         
         // Render single month graphs (bar type for consistency)
         rebuildArchiveCharts('bar');
@@ -951,7 +1018,9 @@ const updateArchiveView = () => {
             const dateStr = `${yr}-${mn}-${String(d).padStart(2, '0')}`;
             const log = state.logs[dateStr];
             if (log) {
-                consistencyData.push(log.score);
+                const habitsCount = state.habits ? state.habits.length : 5;
+                const scorePercent = habitsCount > 0 ? Math.round((log.score / habitsCount) * 100) : 0;
+                consistencyData.push(scorePercent);
                 efficiencyData.push(log.efficiency);
             } else {
                 consistencyData.push(0);
@@ -994,9 +1063,9 @@ const updateArchiveView = () => {
         const statsCurr = calculateMonthStats(currMonth);
         const statsPrev = calculateMonthStats(prevMonth);
         
-        elements.archiveAvgHabits.textContent = `${statsCurr.avgHabits} vs ${statsPrev.avgHabits} / 5`;
+        elements.archiveAvgHabits.textContent = `${statsCurr.avgHabits} vs ${statsPrev.avgHabits}`;
         elements.archiveAvgEfficiency.textContent = `${statsCurr.avgEff} vs ${statsPrev.avgEff} / 10`;
-        elements.archiveTotalExpenses.textContent = `$${statsCurr.totalSpent.toFixed(2)} vs $${statsPrev.totalSpent.toFixed(2)}`;
+        elements.archiveTotalExpenses.textContent = `₹${statsCurr.totalSpent.toFixed(2)} vs ₹${statsPrev.totalSpent.toFixed(2)}`;
         
         // Rebuild charts as bars
         rebuildArchiveCharts('bar');
@@ -1017,8 +1086,12 @@ const updateArchiveView = () => {
             const currLog = state.logs[currDate];
             const prevLog = state.logs[prevDate];
             
-            currConsistency.push(currLog ? currLog.score : 0);
-            prevConsistency.push(prevLog ? prevLog.score : 0);
+            const habitsCount = state.habits ? state.habits.length : 5;
+            const currPercent = currLog && habitsCount > 0 ? Math.round((currLog.score / habitsCount) * 100) : 0;
+            const prevPercent = prevLog && habitsCount > 0 ? Math.round((prevLog.score / habitsCount) * 100) : 0;
+            
+            currConsistency.push(currPercent);
+            prevConsistency.push(prevPercent);
             
             currEfficiency.push(currLog ? currLog.efficiency : null);
             prevEfficiency.push(prevLog ? prevLog.efficiency : null);
@@ -1092,7 +1165,10 @@ const updateArchiveView = () => {
                 loggedDays++;
                 sumHabits += log.score;
                 sumEff += log.efficiency;
-                consistencyData.push(log.score);
+                
+                const habitsCount = state.habits ? state.habits.length : 5;
+                const scorePercent = habitsCount > 0 ? Math.round((log.score / habitsCount) * 100) : 0;
+                consistencyData.push(scorePercent);
                 efficiencyData.push(log.efficiency);
             } else {
                 consistencyData.push(0);
@@ -1100,16 +1176,17 @@ const updateArchiveView = () => {
             }
         });
         
-        const avgHabits = loggedDays > 0 ? (sumHabits / loggedDays).toFixed(1) : 0;
+        const habitsCount = state.habits ? state.habits.length : 5;
+        const avgHabitsPercent = loggedDays > 0 && habitsCount > 0 ? (((sumHabits / loggedDays) / habitsCount) * 100).toFixed(0) : 0;
         const avgEff = loggedDays > 0 ? (sumEff / loggedDays).toFixed(1) : 0;
         
         const totalSpent = state.expenses
             .filter(e => targetDates.includes(e.date))
             .reduce((acc, curr) => acc + curr.amount, 0);
             
-        elements.archiveAvgHabits.textContent = `${avgHabits} / 5 (Avg)`;
+        elements.archiveAvgHabits.textContent = `${avgHabitsPercent}% (Avg)`;
         elements.archiveAvgEfficiency.textContent = `${avgEff} / 10 (Avg)`;
-        elements.archiveTotalExpenses.textContent = `$${totalSpent.toFixed(2)}`;
+        elements.archiveTotalExpenses.textContent = `₹${totalSpent.toFixed(2)}`;
         
         // Rebuild charts as line type for long-term consistency
         rebuildArchiveCharts('line');

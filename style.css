@@ -1,8 +1,8 @@
 /* --- GENERAL CONFIGURATION & DESIGN SYSTEM --- */
 :root {
-    --bg-color: #06070a;
-    --panel-bg: rgba(13, 16, 26, 0.65);
-    --panel-border: rgba(255, 255, 255, 0.07);
+    --bg-color: #03000a;
+    --panel-bg: rgba(10, 8, 18, 0.7);
+    --panel-border: rgba(255, 255, 255, 0.05);
     --panel-border-hover: rgba(139, 92, 246, 0.35);
     --text-primary: #f8fafc;
     --text-secondary: #94a3b8;
@@ -35,7 +35,7 @@
 }
 
 body {
-    background-color: var(--bg-color);
+    background: radial-gradient(circle at 50% 50%, #0e0722 0%, #03000a 100%);
     color: var(--text-primary);
     font-family: var(--font-body);
     min-height: 100vh;
@@ -48,32 +48,32 @@ body {
 .glass-bg-decor {
     position: absolute;
     border-radius: 50%;
-    filter: blur(140px);
+    filter: blur(180px);
     z-index: -1;
-    opacity: 0.45;
+    opacity: 0.55;
     pointer-events: none;
 }
 .decor-1 {
     top: 5%;
-    left: 10%;
-    width: 350px;
-    height: 350px;
-    background: radial-gradient(circle, #8b5cf6, transparent);
+    left: 5%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.3), transparent);
 }
 .decor-2 {
-    bottom: 10%;
-    right: 10%;
-    width: 400px;
-    height: 400px;
-    background: radial-gradient(circle, #06b6d4, transparent);
+    bottom: 5%;
+    right: 5%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.3), transparent);
 }
 .decor-3 {
-    top: 45%;
-    left: 50%;
+    top: 35%;
+    left: 45%;
     transform: translate(-50%, -50%);
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(circle, #ec4899, transparent);
+    width: 450px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(236, 72, 153, 0.25), transparent);
 }
 
 /* --- CONTAINER LAYOUT --- */
@@ -1090,6 +1090,37 @@ body {
     border-color: rgba(236, 72, 153, 0.2);
     background: rgba(236, 72, 153, 0.05);
     box-shadow: 0 0 10px rgba(236, 72, 153, 0.1);
+}
+
+/* --- CUSTOM DYNAMIC HABITS --- */
+.habit-item {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+.habit-item-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.habit-item-delete {
+    opacity: 0;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+.habit-item:hover .habit-item-delete {
+    opacity: 1;
+}
+.habit-item-delete:hover {
+    color: var(--accent-pink);
+    background: rgba(236, 72, 153, 0.1);
 }
 
 

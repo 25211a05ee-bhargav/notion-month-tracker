@@ -67,8 +67,8 @@
                 <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
                 <div class="stat-info">
                     <h3>Total Expenses</h3>
-                    <p id="stat-budget">$0.00</p>
-                    <small id="stat-cleared-expenses">Cleared: $0.00</small>
+                    <p id="stat-budget">₹0.00</p>
+                    <small id="stat-cleared-expenses">Cleared: ₹0.00</small>
                 </div>
             </div>
         </section>
@@ -84,32 +84,14 @@
                         <h2><i class="fa-solid fa-dumbbell"></i> Log Daily Habits & Mood</h2>
                         <span class="tooltip" title="Log habits completed today and save to see consistency graph">Info</span>
                     </div>
-                    <div class="habits-list">
-                        <label class="habit-item">
-                            <input type="checkbox" id="habit-sleep">
-                            <span class="custom-checkbox"></span>
-                            <span class="habit-name">💤 Sleep (7h+)</span>
-                        </label>
-                        <label class="habit-item">
-                            <input type="checkbox" id="habit-workout">
-                            <span class="custom-checkbox"></span>
-                            <span class="habit-name">🏋️ Workout (30m)</span>
-                        </label>
-                        <label class="habit-item">
-                            <input type="checkbox" id="habit-reading">
-                            <span class="custom-checkbox"></span>
-                            <span class="habit-name">📚 Reading (15m)</span>
-                        </label>
-                        <label class="habit-item">
-                            <input type="checkbox" id="habit-hydration">
-                            <span class="custom-checkbox"></span>
-                            <span class="habit-name">💧 Hydration (3L)</span>
-                        </label>
-                        <label class="habit-item">
-                            <input type="checkbox" id="habit-meditate">
-                            <span class="custom-checkbox"></span>
-                            <span class="habit-name">🧘 Meditate (10m)</span>
-                        </label>
+                    <div class="habits-list" id="habits-list">
+                        <!-- Dynamic habits checkboxes render here via JS -->
+                    </div>
+
+                    <!-- Custom Habit Creator Form -->
+                    <div class="custom-habit-input-row" style="display: flex; gap: 0.5rem; margin-top: 0.8rem; margin-bottom: 0.8rem; padding: 0 0.5rem;">
+                        <input type="text" id="custom-habit-input" placeholder="Add custom habit (e.g. Coding)..." maxlength="25" style="flex: 1; font-size: 0.85rem; padding: 0.5rem 0.75rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; color: #fff; outline: none; transition: border-color 0.2s;">
+                        <button type="button" id="btn-add-habit" class="btn btn-add" style="padding: 0.5rem 0.8rem; font-size: 0.85rem; background: var(--accent-purple); color: #fff; border: none; border-radius: 6px; cursor: pointer; transition: background 0.2s;"><i class="fa-solid fa-plus"></i></button>
                     </div>
 
                     <!-- MOOD & EFFICIENCY -->
@@ -142,7 +124,7 @@
                     <form id="expense-form" class="expense-form">
                         <div class="form-row">
                             <input type="text" id="expense-desc" placeholder="Expense description..." required>
-                            <input type="number" id="expense-amount" placeholder="Amount ($)" step="0.01" required>
+                            <input type="number" id="expense-amount" placeholder="Amount (₹)" step="0.01" required>
                         </div>
                         <div class="form-row">
                             <select id="expense-category">
@@ -296,7 +278,7 @@
                 <div class="archive-stats-row">
                     <div class="archive-stat-card">
                         <span class="stat-label">Average Habits Met</span>
-                        <h4 id="archive-avg-habits">0.0 / 5</h4>
+                        <h4 id="archive-avg-habits">0%</h4>
                     </div>
                     <div class="archive-stat-card">
                         <span class="stat-label">Average Efficiency</span>
@@ -304,7 +286,7 @@
                     </div>
                     <div class="archive-stat-card">
                         <span class="stat-label">Total Spent</span>
-                        <h4 id="archive-total-expenses">$0.00</h4>
+                        <h4 id="archive-total-expenses">₹0.00</h4>
                     </div>
                 </div>
 
@@ -322,7 +304,7 @@
 
         <!-- FOOTER -->
         <footer class="dashboard-footer">
-            <p>Designed for Bhargav Sai • Powered by Antigravity</p>
+            <p>Designed for Bhargav Sai</p>
             <p class="contact-email" style="margin-top: 0.4rem; font-size: 0.8rem;">Contact: <a href="mailto:bhargav.penapaka7@gmail.com" class="footer-email-link" style="color: var(--accent-cyan); text-decoration: none;">bhargav.penapaka7@gmail.com</a></p>
         </footer>
     </div>
